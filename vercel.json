@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "buildCommand": "python employee_project/manage.py collectstatic --noinput",
+  "builds": [
+    {
+      "src": "employee_project/employee_project/wsgi.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "employee_project/employee_project/wsgi.py"
+    }
+  ]
+}
