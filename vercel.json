@@ -1,16 +1,16 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "buildCommand": "python employee_project/manage.py collectstatic --noinput",
   "builds": [
     {
-      "src": "employee_project/employee_project/wsgi.py",
+      "src": "wsgi.py",
       "use": "@vercel/python"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
-      "dest": "employee_project/employee_project/wsgi.py"
+      "dest": "wsgi.py"
     }
   ]
 }
