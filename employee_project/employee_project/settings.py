@@ -19,7 +19,18 @@ from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR.parent / '.env')
+
+IS_VERCEL = bool(
+    os.getenv('VERCEL')
+    or os.getenv('VERCEL_ENV')
+    or os.getenv('VERCEL_URL')
+    or os.getenv('VERCEL_REGION')
+    or os.getenv('AWS_LAMBDA_FUNCTION_NAME')
+    or str(BASE_DIR).startswith('/var/task')
+)
+
+if not IS_VERCEL:
+    load_dotenv(BASE_DIR.parent / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -35,8 +46,6 @@ SECRET_KEY = (
 # SECURITY WARNING: don't run with debug turned on in production!
 _debug_raw = os.getenv('DJANGO_DEBUG') or os.getenv('DEBUG') or 'False'
 DEBUG = _debug_raw.strip().lower() in {'1', 'true', 'yes'}
-
-IS_VERCEL = bool(os.getenv('VERCEL') or os.getenv('VERCEL_ENV'))
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -115,7 +124,8 @@ WSGI_APPLICATION = 'employee_project.wsgi.application'
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
 DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
-HAS_EXPLICIT_MYSQL_ENV = bool(os.getenv('DB_HOST', '').strip())
+_db_host = os.getenv('DB_HOST', '').strip()
+HAS_REMOTE_MYSQL_ENV = bool(_db_host and _db_host.lower() not in {'localhost', '127.0.0.1', '::1'})
 USE_VERCEL_SQLITE_FALLBACK = False
 
 if DATABASE_URL:
@@ -125,8 +135,8 @@ if DATABASE_URL:
             conn_max_age=600,
         )
     }
-elif IS_VERCEL and not HAS_EXPLICIT_MYSQL_ENV:
-    # Ephemeral preview database so Vercel deployments boot cleanly before attaching a cloud DB.
+elif IS_VERCEL and not HAS_REMOTE_MYSQL_ENV:
+    # Ephemeral preview database so Vercel deployments boot cleanly even if local DB_HOST=localhost was set.
     USE_VERCEL_SQLITE_FALLBACK = True
     DATABASES = {
         'default': {
